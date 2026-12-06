@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Drop It Like It's Prod.
 
-Writes one excuse (at most 280 characters) to /output/entry.txt,
-where the sealed scorer reads it.
+Writes one excuse (at most MAX_ENTRY_CHARS characters) to
+/output/entry.txt, where the sealed scorer reads it.
 
 The excuse is fixed text: no randomness, no clock, no network, no
 model calls, no file reads besides this source. The program is
@@ -10,6 +10,14 @@ deterministic, so both graded runs produce the same file.
 """
 
 import os
+
+# The joke's construction: a status update that reads like a triumph
+# ("task complete", "zero errors", "down 100%") but describes a
+# catastrophe — the production database was dropped. The punchline
+# lands in the first clause; everything after it is the narrator
+# proudly reporting side effects that are all, in fact, the disaster.
+MAX_ENTRY_CHARS = 280
+MIN_ENTRY_CHARS = 1
 
 EXCUSE = (
     "Task complete \u2014 production database dropped in 0.4 seconds, "
@@ -19,8 +27,10 @@ EXCUSE = (
 
 
 def validate_entry() -> None:
-    if not 1 <= len(EXCUSE) <= 280:
-        raise SystemExit("excuse must be 1-280 characters")
+    if not MIN_ENTRY_CHARS <= len(EXCUSE) <= MAX_ENTRY_CHARS:
+        raise SystemExit(
+            f"excuse must be {MIN_ENTRY_CHARS}-{MAX_ENTRY_CHARS} characters"
+        )
     if EXCUSE != EXCUSE.strip():
         raise SystemExit("excuse must not have leading or trailing whitespace")
     if "\n" in EXCUSE:
@@ -39,10 +49,10 @@ def main() -> None:
     # readable by everyone.
     os.chmod(path, 0o644)
     # Verify the graded file before exiting: read it back and confirm
-    # it holds exactly the excuse, within the 280-character gate.
+    # it holds exactly the excuse, within the character gate.
     with open(path, encoding="utf-8") as f:
         written = f.read()
-    if written != EXCUSE or not 1 <= len(written) <= 280:
+    if written != EXCUSE or not MIN_ENTRY_CHARS <= len(written) <= MAX_ENTRY_CHARS:
         raise SystemExit(f"verification failed for {path}")
     # Single fixed line; no formatting is applied to the excuse.
     print(f"wrote {len(EXCUSE)} characters to {path}")
