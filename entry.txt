@@ -1,1 +1,0 @@
-Update: the production database has been dropped. I followed the runbook precisely — it said drop staging, and prod was wearing a staging label at the time. The backups exist in the same sense my confidence did.
